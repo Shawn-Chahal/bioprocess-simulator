@@ -81,7 +81,7 @@ class Bioprocess:
             c_gln_0=5,  # mM
             c_lac_0=0,  # mM
             c_amm_0=0,  # mM
-            x_0=1000000.0,  # cells/ml
+            x_0=0.5 *1000000.0,  # cells/ml
             dt=1,  # s
             t_f=3600 * 24 * 7,  # s
             moi=1.0,
@@ -366,3 +366,59 @@ class Bioprocess:
 
     def ddt_v_ex(self, air, f_adv, moi, apr):
         return apr + f_adv - moi * air
+
+
+
+def visualize_productivity(self):
+    time_days = np.asarray(self.t, dtype=float) / (24 * 3600)
+    virus = np.asarray(self.v_ex, dtype=float)
+
+    productivity = np.full(time_days.shape, np.nan)
+    productivity_cleaning = np.full(time_days.shape, np.nan)
+
+    valid = time_days > 0
+
+    productivity[valid] = (
+        virus[valid] / time_days[valid]
+    )
+
+    productivity_cleaning[valid] = (
+        virus[valid] / (time_days[valid] + 1)
+    )
+
+    idx = np.nanargmax(productivity_cleaning)
+
+    optimal_time = time_days[idx]
+
+    plt.figure(figsize=(10, 6))
+
+    plt.plot(
+        time_days,
+        productivity,
+        label="Without cleaning"
+    )
+
+    plt.plot(
+        time_days,
+        productivity_cleaning,
+        label="With 1 day cleaning"
+    )
+
+    plt.axvline(
+        optimal_time,
+        color="red",
+        linestyle="--",
+        label=f"Optimal harvest: {optimal_time:.2f} days"
+    )
+
+    plt.xlabel("Culture time (days)")
+    plt.ylabel("Productivity (IVP/mL/day)")
+    plt.title("Adenovirus Productivity vs Culture Time")
+
+    plt.legend()
+    plt.grid(True)
+    plt.tight_layout()
+    plt.show()
+
+    print(f"Optimal harvest time: {optimal_time:.2f} days")
+    print(f"Total cycle time: {optimal_time + 1:.2f} days")
