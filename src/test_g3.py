@@ -1,5 +1,5 @@
 
-from classes_CHG4901 import Bioprocess
+from models.classes_CHG4901 import Bioprocess
 
 model = Bioprocess()
 
@@ -40,14 +40,14 @@ model_without_g3.u_inf = 1.0
 model_without_g3.k_psi = 1e-5
 model_without_g3.k_it_toxic = 0.0
 
-model_without_g3.simulate(t_f=24 * 3600, dt=60)
+model_without_g3.simulate(t_f=10 * 24 * 3600, dt=60)
 
 model_with_g3 = Bioprocess()
 model_with_g3.u_inf = 1.0
 model_with_g3.k_psi = 1e-5
 model_with_g3.k_it_toxic = 1e-7
 
-model_with_g3.simulate(t_f=24 * 3600, dt=60)
+model_with_g3.simulate(t_f=10 * 24 * 3600, dt=60)
 
 print("Viable cells without g3 =", model_without_g3.x_v[-1])
 print("Viable cells with g3 =", model_with_g3.x_v[-1])

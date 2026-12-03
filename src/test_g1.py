@@ -1,5 +1,5 @@
 
-from classes_CHG4901 import Bioprocess
+from models.classes_CHG4901 import Bioprocess
 
 model = Bioprocess()
 
@@ -37,7 +37,7 @@ print("Euler g1 test passed!")
 
 
 # Test of the complete simulation for g1
-model.simulate(t_f=3600, dt=60)
+model.simulate(t_f=10 * 24 * 3600, dt=60)
 
 print("Number of time points =", len(model.t))
 print("Number of infectious viral titer values =", len(model.p_lv_inf))

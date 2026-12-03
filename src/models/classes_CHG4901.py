@@ -5,6 +5,11 @@ import numpy as np
 from matplotlib import pyplot as plt
 from scipy.special import lambertw
 
+from pathlib import Path
+
+FIGURES_DIR = Path(__file__).resolve().parent.parent / "figures"
+FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+
 
 @dataclass
 class Bioprocess:
@@ -84,7 +89,8 @@ class Bioprocess:
             c_amm_0=0,  # mM
             x_0=1.0 * 10 ** 6,  # cells/ml
             dt=60,  # s
-            t_f=3600 * 24 * 21  # s
+            t_f=3600 * 24 * 21,  # s
+            transfection_day=3  # day
     ):
 
         t_0 = 0
@@ -98,7 +104,7 @@ class Bioprocess:
         p_lv_tot = [0.0]  # Initial total lentiviral titer
         p_lv_inf = [0.0]  # Initial infectious lentiviral titer
         t = [t_0]
-        t_transfection = 3600 * 24 * 3 # s
+        t_transfection = 3600 * 24 * transfection_day  # s
 
         while t[-1] < t_f:
             self.u_inf = 1.0 if t[-1] >= t_transfection else 0.0
@@ -151,43 +157,123 @@ class Bioprocess:
         self.t = np.array(t)
 
     def visualize(self, filepath, dpi=600):
-        fig, axes = plt.subplots(nrows=4, ncols=1, dpi=dpi, figsize=(6.5, 16), layout="constrained")
         line_style = dict(linestyle='-', marker='none')  # marker = 'o',  ms = 0.5, mec = '#000000'
 
         t_plot = np.array(self.t) / (24 * 3600)
         x_v_plot = np.array(self.x_v) / (10 ** 6)
         x_t_plot = np.array(self.x_t) / (10 ** 6)
 
-        axes[0].plot(t_plot, self.c_glc, label=r"$C_{glc}$", **line_style)
-        axes[0].plot(t_plot, self.c_gln, label=r"$C_{gln}$", **line_style)
-        axes[0].plot(t_plot, self.c_lac, label=r"$C_{lac}$", **line_style)
-        axes[0].plot(t_plot, self.c_amm, label=r"$C_{amm}$", **line_style)
-        axes[0].legend(fontsize=8)
-        axes[0].set_xlabel('Time [day]')
-        axes[0].set_ylabel('Concentration [mM]')
+        fig_nutrients, ax_nutrients = plt.subplots(
+            figsize=(9, 5.5),
+            dpi=dpi,
+            layout="constrained"
+        )
 
-        axes[1].plot(t_plot, x_v_plot, label="VCD", **line_style)
-        axes[1].plot(t_plot, x_t_plot, label="TCD", **line_style)
-        axes[1].set_xlabel('Time [day]')
-        axes[1].set_ylabel(r'Cell Density [$10^6$ cells/mL]')
-        axes[1].legend(fontsize=8)
+        ax_nutrients.plot(t_plot, self.c_glc, label="Glucose", **line_style)
+        ax_nutrients.plot(t_plot, self.c_gln, label="Glutamine", **line_style)
+        ax_nutrients.plot(t_plot, self.c_lac, label="Lactate", **line_style)
+        ax_nutrients.plot(t_plot, self.c_amm, label="Ammonia", **line_style)
 
-        axes[2].plot(t_plot, x_v_plot / x_t_plot, **line_style)
-        axes[2].set_xlabel('Time [day]')
-        axes[2].set_ylabel('Cell Viability')
+        ax_nutrients.set_xlabel("Time [day]", fontsize=12)
+        ax_nutrients.set_ylabel("Concentration [mM]", fontsize=12)
+        ax_nutrients.set_title("Nutrients and Metabolites", fontsize=14)
+        ax_nutrients.legend(fontsize=11)
+        ax_nutrients.grid(True, alpha=0.3)
 
-        # Lentiviral titers: g1 and g2
-        #axes[3].plot(t_plot, self.p_lv_tot, label="Total LV (g2)")
-        axes[3].plot(t_plot, self.p_lv_inf, label="Infectious LV (g1)")
+        fig_nutrients.savefig(FIGURES_DIR / "reference_nutrients.png", dpi=300, bbox_inches="tight")
+        plt.close(fig_nutrients)
 
-        axes[3].set_xlabel("Time [day]")
-        axes[3].set_ylabel("Lentiviral Titer")
-        axes[3].set_title("Lentiviral Production")
-        axes[3].legend()
-        axes[3].grid(True)
+        fig_cells, ax_cells = plt.subplots(
+            figsize=(9, 5.5),
+            dpi=dpi,
+            layout="constrained"
+        )
 
-        fig.savefig(filepath)
-        plt.close(fig)
+        ax_cells.plot(t_plot, x_v_plot, label="VCD", **line_style)
+        ax_cells.plot(t_plot, x_t_plot, label="TCD", **line_style)
+
+        ax_cells.set_xlabel("Time [day]", fontsize=12)
+        ax_cells.set_ylabel(r"Cell Density [$10^6$ cells/mL]", fontsize=12)
+        ax_cells.set_title("Cell Density Evolution", fontsize=14)
+        ax_cells.legend(fontsize=11)
+        ax_cells.grid(True, alpha=0.3)
+
+        fig_cells.savefig(FIGURES_DIR / "reference_cells.png", dpi=300, bbox_inches="tight")
+        plt.close(fig_cells)
+
+        fig_viability, ax_viability = plt.subplots(
+            figsize=(9, 5.5),
+            dpi=dpi,
+            layout="constrained"
+        )
+
+        viability = 100 * x_v_plot / x_t_plot
+
+        ax_viability.plot(
+            t_plot,
+            viability,
+            label="Cell Viability",
+            **line_style
+        )
+
+        ax_viability.set_xlabel("Time [day]", fontsize=12)
+        ax_viability.set_ylabel("Cell Viability [%]", fontsize=12)
+        ax_viability.set_title("Cell Viability Evolution", fontsize=14)
+        ax_viability.set_ylim(0, 105)
+        ax_viability.legend(fontsize=11)
+        ax_viability.grid(True, alpha=0.3)
+
+        fig_viability.savefig(FIGURES_DIR / "reference_viability.png", dpi=300, bbox_inches="tight")
+        plt.close(fig_viability)
+
+        # Figure 4: Lentiviral production (g1 and g2)
+        fig_lv, ax_lv = plt.subplots(
+            figsize=(9, 5.5),
+            dpi=dpi,
+            layout="constrained"
+        )
+
+        # Left Y-axis: Infectious lentivirus (g1)
+        ax_lv.plot(
+            t_plot,
+            self.p_lv_inf,
+            color="blue",
+            label="Infectious LV (g1)"
+        )
+
+        ax_lv.set_xlabel("Time [day]", fontsize=12)
+        ax_lv.set_ylabel(
+            "Infectious LV Titer [infectious particles/mL]",
+            fontsize=12
+        )
+
+        # Right Y-axis: Total lentivirus (g2)
+        ax_right = ax_lv.twinx()
+
+        ax_right.plot(
+            t_plot,
+            self.p_lv_tot,
+            color="red",
+            linestyle="--",
+            label="Total LV (g2)"
+        )
+
+        ax_right.set_ylabel(
+            "Total LV Titer [vp/mL]",
+            fontsize=12
+        )
+
+        ax_lv.set_title("Lentiviral Production", fontsize=14)
+        ax_lv.legend(loc="upper left", fontsize=11)
+        ax_right.legend(loc="upper right", fontsize=11)
+        ax_lv.grid(True, alpha=0.3)
+
+        fig_lv.savefig("figures/reference_lentivirus.png",
+            dpi=300,
+            bbox_inches="tight"
+        )
+        plt.close(fig_lv)
+
 
     def f_ph(self, ph):
         return np.exp(-(ph - self.ph_opt) ** 2 / (2 * self.ph_sd ** 2))
