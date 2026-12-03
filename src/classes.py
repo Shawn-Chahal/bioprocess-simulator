@@ -75,17 +75,20 @@ class Bioprocess:
 
     def simulate(
             self,
-            ph=7,
+            ###avant ph = 7
+            ph=7.15,
             temp=37,  # C
             c_glc_0=25,  # mM
             c_gln_0=5,  # mM
             c_lac_0=0,  # mM
             c_amm_0=0,  # mM
-            x_0=0.5 *1000000.0,  # cells/ml
+            ####avant X_o = 0.5
+            x_0=0.43 *1000000.0,  # cells/ml
             dt=1,  # s
-            t_f=3600 * 24 * 7,  # s
+            t_f=3600 * 24 * 21,  # s
             moi=1.0,
-            toi=48 * 3600  # s
+            ###ici c'etait 48h 
+            toi=51 * 3600  # s 
     ):
 
         t = [0]
@@ -185,7 +188,7 @@ class Bioprocess:
 
     def visualize(self, filepath, dpi=600):
 
-        fig, axes = plt.subplots(nrows=5, ncols=1, dpi=dpi, figsize=(7, 20), layout="constrained")
+        fig, axes = plt.subplots(nrows=5, ncols=1, dpi=dpi, figsize=(8, 18.5), layout="constrained")
         line_style = dict(linestyle='-', marker='none')  # marker = 'o',  ms = 0.5, mec = '#000000'
 
         t_plot = np.array(self.t) / (24 * 3600)
@@ -368,7 +371,7 @@ class Bioprocess:
         return apr + f_adv - moi * air
 
 
-
+''''
 def visualize_productivity(self):
     time_days = np.asarray(self.t, dtype=float) / (24 * 3600)
     virus = np.asarray(self.v_ex, dtype=float)
@@ -422,3 +425,4 @@ def visualize_productivity(self):
 
     print(f"Optimal harvest time: {optimal_time:.2f} days")
     print(f"Total cycle time: {optimal_time + 1:.2f} days")
+    '''

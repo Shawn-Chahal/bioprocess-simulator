@@ -3,12 +3,12 @@ import matplotlib.pyplot as plt
 from src.classes import Bioprocess
 
 # Parameters to explore
-toi_values = np.array([0,12,24, 36, 48, 60, 72])
-moi_values = np.array([0.1, 0.5, 1, 2, 5])
+toi_values = np.arange(0,126,6)#np.array([0,12,24, 36, 48, 60, 72, 84, 96, 108,120])
+moi_values = np.array([0.01] + [0.1*i for i in range(1,21)])#np.array([ 0, 0.1, 0.5, 1, 2, 5])
 
 # Simulation settings
-duration_days = 12
-dt = 60  # seconds, to be checked against dt=1
+duration_days = 21
+dt = 60  # seconds, 
 
 TOI, MOI = np.meshgrid(toi_values, moi_values)
 
@@ -38,14 +38,11 @@ for i in range(TOI.shape[0]):
         productivity = np.full(time_h.shape, np.nan)
 
         valid = time_h > toi_h
-        #productivity[valid] = (
-            #virus[valid] / time_h[valid]
-        #)
-        # Convert time from hours to days
+        
         # Convert time from hours to days
         time_days = time_h / 24
 
-         # Include one day for cleaning
+         # Including one day for cleaning
         cleaning_time = 1.0
 
         productivity[valid] = (
@@ -67,7 +64,7 @@ for i in range(TOI.shape[0]):
             f"P_max={P_max[i,j]:.3e}"
         )
 
-# Find the best combination
+#  the best combination
 best = np.unravel_index(np.nanargmax(P_max), P_max.shape)
 
 best_toi = TOI[best]
@@ -76,27 +73,30 @@ best_p = P_max[best]
 best_t = T_opt[best]
 
 # 3D surface
-fig = plt.figure(figsize=(11, 8))
-ax = fig.add_subplot(111, projection="3d")
+fig = plt.figure(figsize=(18.5, 10.5))
+ax = fig.add_subplot(111, projection="3d", computed_zorder=False)
 
 surface = ax.plot_surface(
     TOI, MOI, P_max,
     cmap="viridis",
     edgecolor="black",
     linewidth=0.3,
-    alpha=0.9
+    alpha=0.9,
+    zorder=0
 )
 
 ax.scatter(
     best_toi, best_moi, best_p,
-    color="red",
+    color="red", edgecolors="black",
     s=100,
-    label="Best tested combination"
+    label="Best tested combination",
+    zorder=1
+
 )
 
 ax.set_xlabel("TOI (h)")
 ax.set_ylabel("MOI (IVP/cell)")
-ax.set_zlabel("Average productivity (IVP/mL/h)")
+ax.set_zlabel("Average productivity (IVP/mL/day)")
 ax.set_title("HEK293 Adenovirus - TOI/MOI Optimization")
 
 fig.colorbar(surface, ax=ax, shrink=0.6, pad=0.12)
@@ -110,46 +110,7 @@ print("\nBEST TESTED COMBINATION")
 print(f"TOI = {best_toi:.0f} h")
 print(f"MOI = {best_moi:.2f}")
 print(f"Harvest time = {best_t:.2f} h")
-print(f"Average productivity = {best_p:.3e} IVP/mL/h")
-
-# 3D plot of optimal harvest time
-fig2 = plt.figure(figsize=(11, 8))
-ax2 = fig2.add_subplot(111, projection="3d")
-
-surface2 = ax2.plot_surface(
-    TOI,
-    MOI,
-    T_opt / 24,  # Convert hours to days
-    cmap="plasma",
-    edgecolor="black",
-    linewidth=0.3,
-    alpha=0.9
-)
-
-ax2.scatter(
-    best_toi,
-    best_moi,
-    best_t / 24,
-    color="red",
-    s=100,
-    label="Best productivity combination"
-)
-
-ax2.set_xlabel("TOI (h)")
-ax2.set_ylabel("MOI (IVP/cell)")
-ax2.set_zlabel("productivity IVP/ml/day")
-ax2.set_title("Optimal Harvest Time vs TOI and MOI")
-
-fig2.colorbar(surface2, ax=ax2, shrink=0.6)
-ax2.legend()
-
-plt.tight_layout()
-plt.savefig("Optimal_Harvest_Time_3D.png", dpi=300)
-plt.show()
-
-print(f"Optimal culture time: {best_t / 24:.2f} days")
-print(f"Total cycle time: {best_t / 24 + 1:.2f} days")
-print(f"Maximum productivity: {best_p:.3e} IVP/mL/day")
+print(f"Average productivity = {best_p:.3e} IVP/mL/day")
 
 # 2D graph: Productivity vs Harvest Time
 
@@ -218,3 +179,4 @@ print(f"Optimal MOI: {best_moi}")
 print(f"Optimal Harvest Time: {optimal_time:.2f} days")
 print(f"Total Cycle Time: {optimal_time + 1:.2f} days")
 print(f"Maximum Productivity: {max_productivity:.3e} IVP/mL/day")
+
